@@ -30,7 +30,8 @@ rm -f "$DIR"/mods/*.jar
 cp "$HERE/build/libs/skills.jar" "$DIR/mods/"
 printf 'chancePerLevel=100\nchanceMax=100\nsaveSeconds=86400\n' > "$DIR/config/skills.properties"
 export ARBOR_AGENT="$ARBOR_REPO/build/jars/arbor-agent.jar"
-BOT="$ARBOR_REPO/scripts/join_bot.py"
+export ARBOR_REPO
+BOT="$HERE/scripts/skills_bot.py"   # join_bot.py with a survival dig that works on 26.3 (see the file)
 bot() { # name seconds "command": the bot joins, runs one command, leaves (output printed and kept)
   python3 -I "$BOT" "$PORT" "$1" "$(bot_stay "$2")" "--run=$3" > "bot-$1.log" 2>&1 || true
   echo "## $1: /$3"; cat "bot-$1.log"; sleep 5
