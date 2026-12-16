@@ -44,6 +44,9 @@ public final class RewardsTest {
             clean &= r.exp() >= 1 && id.startsWith("minecraft:");
         }
         check(clean, "every bonus item is a plain item, 1 to 4 of it");
+        check(Rewards.arrivedByPiston("minecraft:moving_piston"), "a block still in the piston animation has arrived");
+        check(Rewards.arrivedByPiston("minecraft:iron_ore"), "a pushed ore has arrived");
+        check(!Rewards.arrivedByPiston("minecraft:air"), "nothing arrived when the move was refused");
         check(Rewards.forBlock("minecraft:diamond_ore").get().skill() == Skill.MINING, "diamond ore is mining");
         check(Rewards.forBlock("minecraft:deepslate_iron_ore").isPresent(), "deepslate variant listed");
         check(Rewards.forBlock("minecraft:stone").get().skill() == Skill.QUARRYING, "stone is quarrying");

@@ -113,6 +113,14 @@ final class Rewards {
         return Optional.ofNullable(blockId == null ? null : TABLE.get(blockId));
     }
 
+    /**
+     * Whether a pushed block reached its new position, judged by the block there one tick later. The game keeps
+     * {@code moving_piston} at the destination for the two or so ticks of the animation, before the real block appears.
+     */
+    static boolean arrivedByPiston(String blockId) {
+        return "minecraft:moving_piston".equals(blockId) || forBlock(blockId).map(Reward::trackPlaced).orElse(false);
+    }
+
     static Set<String> blockIds() {
         return TABLE.keySet();
     }

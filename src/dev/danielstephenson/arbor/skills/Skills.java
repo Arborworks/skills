@@ -362,7 +362,7 @@ public final class Skills implements ArborMod {
             List<Move> done = new ArrayList<>();
             for (Move m : moves) {
                 boolean arrived = server.blockState(at(dim, m.to().x(), m.to().y(), m.to().z()))
-                        .flatMap(s -> Rewards.forBlock(idOf(s))).map(Rewards.Reward::trackPlaced).orElse(false);
+                        .map(s -> Rewards.arrivedByPiston(idOf(s))).orElse(false);
                 if (arrived) {
                     done.add(m);
                 }
