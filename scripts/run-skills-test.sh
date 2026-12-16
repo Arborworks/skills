@@ -93,6 +93,11 @@ c "item replace entity ArborBot weapon.mainhand with minecraft:iron_pickaxe"
 c "execute at ArborBot run setblock ~1 ~ ~ minecraft:iron_ore"
 sleep 2
 c 'tellraw ArborBot "arbor-cue break 1 0 0 4"'
+# three separate proofs, so a failure names the step: the bot got the cue and finished its 4 s dig, the server removed the
+# ore, and only then the mod's level-up line
+for _ in $(seq 1 $(( 10 * ${ARBOR_WAIT_SCALE:-3} ))); do grep -q 'bot: broke the block' bot-events.log && break; sleep 1; done
+grep -q 'bot: broke the block' bot-events.log || { echo "missing: the bot never ran the break cue" >&2; exit 1; }
+block_is 1 "" 0 minecraft:air "the server removed the ore the bot dug (survival, iron pickaxe)"
 wait_for 'ArborBot Mining 0 -> 1' 30
 skill_is "Mining - level 1 - 2/" "a natural iron ore pays 2"
 
