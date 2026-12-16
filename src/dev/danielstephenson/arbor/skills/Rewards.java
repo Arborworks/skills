@@ -128,6 +128,29 @@ final class Rewards {
         };
     }
 
+    private static final Set<String> NEEDS_STONE = Set.of("iron_ore", "copper_ore", "lapis_ore");
+    private static final Set<String> NEEDS_IRON = Set.of("gold_ore", "redstone_ore", "diamond_ore", "emerald_ore");
+
+    /**
+     * True when the held pickaxe is good enough for the ore to drop anything in the game (the jar's {@code needs_*_tool}
+     * block tags), so a wooden pickaxe on diamond ore pays nothing. Blocks without a tier are always fine.
+     */
+    static boolean tierOk(String blockId, String heldId) {
+        String b = blockId.substring(blockId.indexOf(':') + 1);
+        String ore = b.startsWith("deepslate_") ? b.substring("deepslate_".length()) : b;
+        int need = ore.equals("ancient_debris") ? 3 : NEEDS_IRON.contains(ore) ? 2 : NEEDS_STONE.contains(ore) ? 1 : 0;
+        return need == 0 || tier(heldId) >= need;
+    }
+
+    private static int tier(String heldId) {
+        return switch (heldId == null ? "" : heldId) {
+            case "minecraft:stone_pickaxe", "minecraft:copper_pickaxe" -> 1;
+            case "minecraft:iron_pickaxe" -> 2;
+            case "minecraft:diamond_pickaxe", "minecraft:netherite_pickaxe" -> 3;
+            default -> 0;
+        };
+    }
+
     /** True when the block counts as grown. Blocks without growth are always grown; an unreadable state counts as not grown. */
     static boolean mature(Reward r, String state) {
         if (r.matureAge() < 0) {

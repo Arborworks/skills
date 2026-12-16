@@ -103,7 +103,14 @@ public final class Skills implements ArborMod {
 
     private void loadPlaced() {
         placedStore = ctx.data("placed");
-        String text = placedStore.get(PLACED_KEY).orElse(null);
+        String text;
+        try {
+            text = placedStore.get(PLACED_KEY).orElse(null);
+        } catch (RuntimeException e) {
+            placedReadOnly = true;
+            log.warn("the placed-block file cannot be read (" + e.getMessage() + "): kept as it is, not overwritten");
+            return;
+        }
         if (text == null) {
             return;
         }
@@ -131,7 +138,7 @@ public final class Skills implements ArborMod {
         PlayerSkills ps = players.get(id);
         if (ps == null) {
             DataStore store = ctx.playerData(id);
-            ps = PlayerSkills.load(k -> store.get(k).orElse(null), msg -> log.warn(id + ": " + msg));
+            ps = PlayerSkills.loadOrLock(k -> store.get(k).orElse(null), msg -> log.warn(id + ": " + msg));
             players.put(id, ps);
         }
         return ps;
@@ -291,7 +298,8 @@ public final class Skills implements ArborMod {
             return;
         }
         Rewards.Reward rw = reward.get();
-        if (!Rewards.toolOk(rw.tool(), pd.held(), pd.handEmpty()) || !Rewards.mature(rw, pd.state())) {
+        if (!Rewards.toolOk(rw.tool(), pd.held(), pd.handEmpty()) || !Rewards.tierOk(pd.blockId(), pd.held())
+                || !Rewards.mature(rw, pd.state())) {
             return;
         }
         award(p, rw.skill(), rw.exp());

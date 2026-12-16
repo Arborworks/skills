@@ -12,7 +12,7 @@ Put `skills.jar` into the server's `mods/` folder and restart. Config (optional)
 
 | Skill | Experience from | Benefit (chance grows with level) |
 | --- | --- | --- |
-| Mining | ores with a pickaxe | an extra raw drop of the ore |
+| Mining | ores with a pickaxe good enough for the ore to drop | an extra raw drop of the ore |
 | Quarrying | stone-like blocks with a pickaxe | an extra drop of the block (stone: cobblestone) |
 | Digging | dirt-like blocks, clay, mud with a shovel or a bare hand | an extra drop |
 | Woodcutting | logs, wood, stems with an axe or a bare hand | an extra log |

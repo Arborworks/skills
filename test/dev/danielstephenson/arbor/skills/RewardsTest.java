@@ -52,6 +52,13 @@ public final class RewardsTest {
         check(Rewards.forBlock("minecraft:oak_leaves").isEmpty() && Rewards.forBlock("minecraft:chest").isEmpty() && Rewards.forBlock(null).isEmpty(), "unlisted blocks give nothing");
 
         Rewards.Reward pick = Rewards.forBlock("minecraft:iron_ore").get();
+        check(!Rewards.tierOk("minecraft:diamond_ore", "minecraft:wooden_pickaxe") && !Rewards.tierOk("minecraft:deepslate_diamond_ore",
+                "minecraft:golden_pickaxe") && Rewards.tierOk("minecraft:diamond_ore", "minecraft:iron_pickaxe"), "diamond ore needs iron");
+        check(Rewards.tierOk("minecraft:iron_ore", "minecraft:copper_pickaxe") && !Rewards.tierOk("minecraft:ancient_debris",
+                "minecraft:iron_pickaxe") && Rewards.tierOk("minecraft:coal_ore", "minecraft:wooden_pickaxe"), "other tiers");
+        PlayerSkills broken = PlayerSkills.loadOrLock(k -> { throw new IllegalStateException("disk"); }, m -> { });
+        check(broken.isLocked(Skill.MINING) && !broken.setLevel(Skill.MINING, 5) && broken.pending().isEmpty(),
+                "a file that cannot be read locks the player and writes nothing");
         check(Rewards.toolOk(pick.tool(), "minecraft:iron_pickaxe", false) && !Rewards.toolOk(pick.tool(), "minecraft:iron_axe", false)
                 && !Rewards.toolOk(pick.tool(), "", true), "ores need a pickaxe, a bare hand does not do");
         Rewards.Reward log = Rewards.forBlock("minecraft:birch_log").get();

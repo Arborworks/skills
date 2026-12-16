@@ -55,6 +55,19 @@ final class PlayerSkills {
         return p;
     }
 
+    /** Like {@link #load}, but a file that cannot be read at all gives a fully locked player, so it is never overwritten. */
+    static PlayerSkills loadOrLock(Function<String, String> get, Consumer<String> warn) {
+        try {
+            return load(get, warn);
+        } catch (RuntimeException e) {
+            PlayerSkills p = new PlayerSkills();
+            p.allLocked = true;
+            warn.accept("stored skills cannot be read (" + e.getMessage() + "): left untouched, nothing is gained until the file is repaired "
+                    + "and the server restarted");
+            return p;
+        }
+    }
+
     private static String clip(String s) {
         String t = s.replaceAll("\\p{Cntrl}", "?");
         return t.length() > 40 ? t.substring(0, 40) + "..." : t;
