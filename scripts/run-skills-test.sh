@@ -59,7 +59,26 @@ skill_is() { # "Mining - level 1 - 2/" what: asks for the levels and checks the 
   echo "proof: $2 ($1)"
 }
 cd "$DIR"
-trap arbor_cleanup EXIT
+on_exit() { # a failed run: keep the logs in ARBOR_FAIL_DIR (if set), then stop the server and WAIT, so nothing writes while the folder is deleted
+  local rc=$?
+  trap - EXIT
+  if [ "$rc" != 0 ]; then
+    if [ -n "$PID" ]; then 
+      c "execute at ArborBot run data get entity ArborBot SelectedItem"
+      c "data get entity ArborBot Pos"
+      c "data get entity ArborBot OnGround"
+      c "execute at ArborBot if block ~1 ~ ~ minecraft:iron_ore run say the ore is still there"
+      sleep 3
+    fi
+    for f in bot*.log; do [ -f "$f" ] && { echo "---- $f (end)"; grep -v 'chat component' "$f" | tail -40; }; done >&2
+    if [ -n "${ARBOR_FAIL_DIR:-}" ]; then mkdir -p "$ARBOR_FAIL_DIR" && cp -- *.log "$ARBOR_FAIL_DIR/" || true; fi
+  fi
+  local server="$PID"
+  arbor_cleanup
+  [ -z "$server" ] || wait "$server" 2>/dev/null || true
+  exit "$rc"
+}
+trap on_exit EXIT
 
 echo "---- run 1: level up by mining, save, then a crash"
 start_server console.log
