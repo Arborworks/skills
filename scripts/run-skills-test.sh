@@ -177,7 +177,7 @@ expect 'got reply: .*No skill called fishing' bot-ArborBot.log "unknown skill re
 bot ArborBot 9 "skills top mining"
 expect 'got reply: .*1\. ArborBot - level 1' bot-ArborBot.log "top list"
 bot ArborBot 9 "skills set ArborBot farming 3"
-expect 'got reply: .*Unknown|Incorrect|denied' bot-ArborBot.log "a non-operator cannot use /skills set"
+expect 'got reply: .*command\.unknown\.(argument|command)' bot-ArborBot.log "a non-operator cannot use /skills set"
 c "op ArborBot"
 sleep 2
 bot ArborBot 9 "skills set ArborBot farming 3"
