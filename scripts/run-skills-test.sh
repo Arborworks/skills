@@ -137,8 +137,8 @@ c "execute at ArborBot run setblock ~-1 ~-1 ~ minecraft:farmland[moisture=7]"
 c "execute at ArborBot run setblock ~-1 ~ ~ minecraft:wheat[age=7]"
 sleep 1
 cue break -1 0 0
+block_is -1 "" 0 'minecraft:wheat[age=0]' "grown wheat was replanted"   # first: the break is handled a tick after the cue
 skill_is "Farming - level 3 - 1/" "grown wheat pays 1"
-block_is -1 "" 0 'minecraft:wheat[age=0]' "grown wheat was replanted"
 
 place_ore 0 2
 c "save-all flush"
